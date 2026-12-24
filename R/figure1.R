@@ -1,5 +1,4 @@
-# Figure 1: state maps of fatality rate and seat belt use (averages, 1983-1997)
-# A rebuild: the original code for this figure was not in the report.
+# State maps of fatality rate and seat belt use (averages, 1983-1997)
 # install.packages(c("AER", "ggplot2", "maps", "mapproj", "gridExtra"))
 library(ggplot2)
 library(gridExtra)
