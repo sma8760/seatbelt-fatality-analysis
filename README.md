@@ -3,10 +3,8 @@
 Evidence from 50 US states and DC, 1983-1997.
 
 ## Answer
-The evidence suggests **yes, modestly**. Comparing each state with itself and removing national year
-effects, a 10 percentage point rise in belt use goes with about **1.6% fewer fatalities per mile**
-(p = 0.03). The instrumental variable estimate is similar in direction and larger (about 2.1%),
-but too imprecise to be conclusive (p = 0.12).
+Higher seat belt use is associated with a lower fatality rate, although the strength of the evidence varies across model specifications. After accounting for state and year fixed effects and the included controls, a 10 percentage-point increase in seat belt use is associated with approximately 1.6% fewer fatalities per mile (state-clustered p = 0.03). The instrumental-variable estimate suggests a larger reduction of approximately 2.1%, but is less precise and is not statistically significant at the 5% level (p = 0.12). These findings suggest a negative relationship, but do not establish a causal effect.
+
 
 ![Seat belt estimates across models](figures/seatbelt_estimates.png)
 
@@ -29,7 +27,7 @@ but too imprecise to be conclusive (p = 0.12).
 4. **Instrumental variables**: enforcement laws predict belt use, isolating variation linked to the laws.
 5. **Multiple imputation** (20 data sets) as a check on the missing values.
 
-Standard errors are clustered by state. Controls were chosen by reasoning, not automated selection.
+Standard errors are clustered by state. Controls were chosen by reasoning. For example, `alcohol` and `drinkage` are included because drinking laws affect impaired driving. 
 
 ## Results
 Effect of `seatbelt` (0 to 1 scale) on `log(fatalities)`:
@@ -39,6 +37,7 @@ Effect of `seatbelt` (0 to 1 scale) on `log(fatalities)`:
 | Pooled | 0.285 | 0.134 | 0.038 |
 | State fixed effects | -0.276 | 0.079 | 0.001 |
 | **State + year fixed effects** | **-0.159** | **0.071** | **0.030** |
+| State + year FE, controlling for `enforce` | -0.144 | 0.088 | 0.109 |
 | Instrumental variables | -0.210 | 0.131 | 0.116 |
 | State + year FE, imputed | -0.169 | 0.074 | 0.028 |
 
@@ -70,25 +69,4 @@ matter in the within-state comparison above.
 - Control coefficients should not be read as causal effects.
 - The data end in 1997.
 
-## Next steps
-An event study around law adoption, and a check of whether laws were introduced alongside other safety measures.
 
-## Run it
-```r
-install.packages(c("AER", "sandwich", "mice", "lattice", "leaps", "glmnet"))
-```
-```bash
-Rscript R/analysis.R
-Rscript R/variable_selection.R
-```
-Run from the repository root. Figures are saved to `figures/`.
-
-## Files
-- `R/analysis.R`: the main analysis.
-- `R/variable_selection.R`: AIC, Cp, ridge and LASSO (predictive only).
-- `R/figure1.R`: state maps.
-- `report/seatbelt_report.pdf`: the original 2020 course report (MATH 531, Group 05). Its question and results differ.
-
-## Reference
-Cohen, A. and Einav, L. (2003). The effects of mandatory seat belt laws on driving behavior and
-traffic fatalities. *The Review of Economics and Statistics*, 85(4), 828-843.
