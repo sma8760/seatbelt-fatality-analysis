@@ -15,7 +15,7 @@ data("USSeatBelts", package = "AER")
 d <- USSeatBelts
 d$yr <- as.numeric(as.character(d$year))
 
-## 1. Explore ------------------------------------------------------------------
+## 1. Explore the data -----------------------------------------------------------
 cat("Missing seatbelt values:", sum(is.na(d$seatbelt)), "of", nrow(d), "\n")
 save_png("seatbelt_by_state.png")
 print(xyplot(seatbelt ~ yr | state, data = d, type = "l", xlab = "Year"))
@@ -62,7 +62,11 @@ cat("\nFirst-stage F (clustered):", drop(t(coef(first)[z]) %*% solve(V) %*% coef
 cat("\nDiagnostics (usual, not clustered, errors)\n")
 print(summary(iv, diagnostics = TRUE)$diagnostics)
 
-## 4. Robustness: multiple imputation --------------------------------------------
+# Sensitivity: main model with enforce added as a control
+with_enforce <- lm(update(base, . ~ . + enforce + state + year), data = obs)
+show("State + year FE, controlling for enforce", with_enforce)
+
+## 4. Multiple imputation --------------------------------------------
 # mice drops predictors with tiny variance, so impute using log(fatalities)
 for_imp <- USSeatBelts
 for_imp$fatalities <- log(for_imp$fatalities)
@@ -81,7 +85,7 @@ mi <- c(estimate = p$qbar, se = sqrt(p$t),
 cat("\nState + year FE with multiple imputation: seatbelt\n"); print(round(mi, 4))
 
 ## 5. Figures --------------------------------------------------------------------
-models <- list("Pooled" = pooled, "State FE" = state_fe,
+models <- list("Pooled" = pooled, "State FE" = state_fe, "State + year FE + enforce" = with_enforce,
                "State + year FE" = two_way, "IV" = iv)
 rows <- t(sapply(models, function(m) clustered(m)["seatbelt", 1:2]))
 est <- c(rows[, 1], mi["estimate"]); err <- c(rows[, 2], mi["se"])
